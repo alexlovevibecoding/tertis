@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tetris</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      overflow: hidden;
+      padding: 20px;
+    }
+
+    .game-wrapper {
+      display: flex;
+      gap: 25px;
+      align-items: flex-start;
+    }
+
+    .game-container {
+      text-align: center;
+      background: rgba(255, 255, 255, 0.12);
+      padding: 25px;
+      border-radius: 16px;
+      box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+
+    .side-panel {
+      background: rgba(255, 255, 255, 0.12);
+      padding: 25px;
+      border-radius: 16px;
+      box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: white;
+      width: 280px;
+    }
+
+    .left-panel {
+      background: rgba(255, 255, 255, 0.12);
+      padding: 25px;
+      border-radius: 16px;
+      box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: white;
+      width: 200px;
+    }
+
+    .next-piece-preview {
+      background: rgba(0, 0, 0, 0.3);
+      border-radius: 8px;
+      padding: 15px;
+      margin-bottom: 15px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 80px;
+    }
+
+    .next-piece-preview canvas {
+      display: block;
+    }
+
+    .panel-section {
+      margin-bottom: 25px;
+    }
+
+    .panel-section:last-child {
+      margin-bottom: 0;
+    }
+
+    .section-title {
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.7);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-title::before {
+      content: '';
+      width: 3px;
+      height: 14px;
+      background: linear-gradient(180deg, #FFD700, #FFA500);
+      border-radius: 2px;
+    }
+
+    h1 {
+      color: white;
+      margin-bottom: 10px;
+      font-size: 32px;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+    }
+
+    .info {
+      display: flex;
+      justify-content: space-around;
+      margin-bottom: 10px;
+      color: white;
+      font-size: 18px;
+      font-weight: bold;
+    }
+
+    #canvas {
+      border: 3px solid white;
+      background: #000;
+      display: block;
+      margin: 0 auto;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.5);
+    }
+
+    .control-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 8px;
+      transition: all 0.2s;
+    }
+
+    .control-item:hover {
+      background: rgba(255, 255, 255, 0.15);
+      transform: translateX(4px);
+    }
+
+    .control-key {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 60px;
+      padding: 6px 10px;
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.1));
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      font-family: 'Courier New', monospace;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    .control-action {
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.9);
+      flex: 1;
+      text-align: right;
+      margin-left: 12px;
+    }
+
+    .game-over {
+      display: none;
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: rgba(0, 0, 0, 0.9);
+      color: white;
+      padding: 30px;
+      border-radius: 10px;
+      text-align: center;
+      z-index: 1000;
+    }
+
+    .game-over h2 {
+      font-size: 36px;
+      margin-bottom: 20px;
+    }
+
+    .game-over button {
+      background: #667eea;
+      color: white;
+      border: none;
+      padding: 10px 30px;
+      font-size: 18px;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    .game-over button:hover {
+      background: #764ba2;
+    }
+
+    #notification {
+      display: none;
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: rgba(255, 215, 0, 0.95);
+      color: #000;
+      padding: 20px 40px;
+      border-radius: 10px;
+      font-size: 28px;
+      font-weight: bold;
+      text-align: center;
+      z-index: 999;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+      pointer-events: none;
+    }
+
+    @keyframes fadeInOut {
+      0% {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(0.8);
+      }
+      20% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1.1);
+      }
+      80% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(0.8);
+      }
+    }
+
+    .score-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 12px;
+      margin-bottom: 6px;
+      background: rgba(255, 255, 255, 0.06);
+      border-radius: 6px;
+      font-size: 13px;
+    }
+
+    .score-label {
+      color: rgba(255, 255, 255, 0.8);
+      font-weight: 500;
+    }
+
+    .score-value {
+      color: #FFD700;
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .ai-button {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: 2px solid rgba(255, 255, 255, 0.4);
+      padding: 12px 20px;
+      font-size: 14px;
+      font-weight: 600;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      width: 100%;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .ai-button::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+      transition: left 0.5s;
+    }
+
+    .ai-button:hover::before {
+      left: 100%;
+    }
+
+    .ai-button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+      border-color: rgba(255, 255, 255, 0.6);
+    }
+
+    .ai-button.active {
+      background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+      border-color: #4CAF50;
+      box-shadow: 0 4px 20px rgba(76, 175, 80, 0.4);
+    }
+
+    .ai-status {
+      margin-top: 10px;
+      padding: 8px 12px;
+      background: rgba(76, 175, 80, 0.2);
+      border-radius: 8px;
+      color: #4CAF50;
+      font-size: 13px;
+      font-weight: 600;
+      text-align: center;
+      border: 1px solid rgba(76, 175, 80, 0.3);
+    }
+  </style>
+</head>
+<body>
+  <div class="game-wrapper">
+    <div class="left-panel">
+      <div class="panel-section">
+        <div class="section-title">Next</div>
+        <div class="next-piece-preview">
+          <canvas id="nextCanvas1" width="100" height="100"></canvas>
+        </div>
+        <div class="next-piece-preview">
+          <canvas id="nextCanvas2" width="100" height="100"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="game-container">
+      <h1>TETRIS</h1>
+      <div class="info">
+        <div>Score: <span id="score">0</span></div>
+        <div>Level: <span id="level">1</span></div>
+        <div>Lines: <span id="lines">0</span></div>
+      </div>
+      <canvas id="canvas" width="300" height="600"></canvas>
+    </div>
+
+    <div class="side-panel">
+      <div class="panel-section">
+        <div class="section-title">Controls</div>
+        <div class="control-item">
+          <span class="control-key">← →</span>
+          <span class="control-action">Move</span>
+        </div>
+        <div class="control-item">
+          <span class="control-key">↑</span>
+          <span class="control-action">Rotate</span>
+        </div>
+        <div class="control-item">
+          <span class="control-key">↓</span>
+          <span class="control-action">Soft Drop</span>
+        </div>
+        <div class="control-item">
+          <span class="control-key">Space</span>
+          <span class="control-action">Hard Drop</span>
+        </div>
+        <div class="control-item">
+          <span class="control-key">P</span>
+          <span class="control-action">Pause</span>
+        </div>
+      </div>
+
+      <div class="panel-section">
+        <div class="section-title">Scoring</div>
+        <div class="score-item">
+          <span class="score-label">Single</span>
+          <span class="score-value">100</span>
+        </div>
+        <div class="score-item">
+          <span class="score-label">Double</span>
+          <span class="score-value">300</span>
+        </div>
+        <div class="score-item">
+          <span class="score-label">Triple</span>
+          <span class="score-value">500</span>
+        </div>
+        <div class="score-item">
+          <span class="score-label">Tetris</span>
+          <span class="score-value">800</span>
+        </div>
+        <div class="score-item">
+          <span class="score-label">Combo</span>
+          <span class="score-value">+50</span>
+        </div>
+        <div class="score-item">
+          <span class="score-label">Back-to-Back</span>
+          <span class="score-value">+50%</span>
+        </div>
+      </div>
+
+      <div class="panel-section">
+        <div class="section-title">AI Mode</div>
+        <button id="aiToggle" class="ai-button" onclick="toggleAI()">Enable AI</button>
+        <div id="aiStatus" class="ai-status" style="display: none;">🤖 AI Playing</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="notification"></div>
+
+  <div class="game-over" id="gameOver">
+    <h2>GAME OVER</h2>
+    <p>Final Score: <span id="finalScore">0</span></p>
+    <button onclick="restartGame()">Play Again</button>
+  </div>
+
+  <script src="tetris.js"></script>
+</body>
+</html>
